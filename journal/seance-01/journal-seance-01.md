@@ -8,7 +8,7 @@
 | **Durée réelle** | 2 h 20 |
 | **Dépôt public** | https://github.com/mioraralevason/m1-pret-materiel |
 | **Chemin de ce journal** | `journal/seance-01/journal-seance-01.md` |
-| **Dernier commit** | 21/12/2026 à 20:37:29 |
+| **Dernier commit** | 22/12/2026 à 10:29:55 |
 
 ---
 
