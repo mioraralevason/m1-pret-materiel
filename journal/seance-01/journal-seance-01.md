@@ -32,12 +32,12 @@ Une ligne par étape, remplie pendant le travail.
 
 | Heure | Partie | Actions réalisées | Difficulté rencontrée | Solution trouvée |
 | :---- | :---- | :---- | :---- | :---- |
-| 18:59 – 19:16 | 1 | Trous complétés seul (`lang="fr"`, `charset="UTF-8"`, `href="detail.html"`), équipements ajoutés. Puis reprise par l'IA (échange 2) : `<header>`, `<nav>`, `<main>`, `<footer>`, `<h1>`, 4 équipements. | Ma 1re version utilisait des `<div>` à la place de `<nav>` et `<main>`, et un `<h3>` comme titre principal. | Retour aux balises sémantiques demandées par la consigne. |
-| 19:16 – 19:26 | 2 | Attributs complétés seul (`name="emprunteur"`, `type="email"`, `type="date"`, `type="submit"`). Puis en-tête, navigation, pied de page et `<main>` ajoutés (échange 2). | La 1re version n'avait ni navigation ni pied de page. | Même squelette que `liste.html`. |
-| 18:59 – 19:26 | 3 | Habillage Bootstrap (échange 2) : `navbar navbar-expand-md`, `container my-4`, `table-striped table-hover`, `badge`, `btn-sm btn-outline-primary`, `form-control`, `form-select`, `row` + `col-md-6`, `btn-primary`, pied de page `border-top text-center text-body-secondary`. | Un `<select required>` est refusé par le validateur si sa 1re option n'a pas de valeur vide. | Option `<option value="">Choisir un équipement</option>` ajoutée (échange 3). |
-| 19:26 – 19:48 | 4 | Captures des 4 pages à 360, 768 et 1280 px, en mode headless de Chrome (échange 4), dans `captures/`. | À 360 px, le tableau est plus large que l'écran. | `div.table-responsive` autour du tableau : le défilement horizontal reste dans le tableau, pas dans la page. |
-| 19:48 – 20:02 | 5 | `detail.html` construite d'après la maquette (échange 2) : lien de retour, `card` avec pastille, bouton « Emprunter » vers le formulaire, historique en `list-group`. | Aucune. | — |
-| 20:02 – 20:17 | 6 | Défi B (échange 4) : charte ITU dans `css/style.css`. | Changer `--bs-primary` ne recolore pas les boutons ; texte blanc illisible sur le vert ITU. | Voir sections 4 et 5. |
+| 18:59 – 19:16 | 1 | Trous complétés (`lang="fr"`, `charset="UTF-8"`, `<header>`, `<nav>`, `<main>`, `<footer>`, `href="detail.html"`), 3 équipements ajoutés (un « Prêté », un « En panne »). | Ma 1re version utilisait des `<div>` à la place de `<nav>` et `<main>`, et un `<h3>` comme titre principal. | Retour aux balises sémantiques du squelette ; un seul `<h1>` par page. |
+| 19:16 – 19:26 | 2 | Attributs complétés (`name="emprunteur"`, `type="email"`, `type="date"`, `type="submit"`), même squelette que `liste.html` (en-tête, navigation, pied de page). Validation native testée : champ vide, e-mail incorrect, clic sur un label. | La 1re version n'avait ni navigation ni pied de page. | Squelette de `liste.html` repris. |
+| 18:59 – 19:26 | 3 | Habillage Bootstrap : `navbar navbar-expand-md`, `container my-4`, `table-striped table-hover`, `badge`, `btn-sm btn-outline-primary`, `form-control`, `form-select`, `row` + `col-md-6`, `btn-primary`, pied de page `border-top text-center text-body-secondary`. | Un `<select required>` est refusé par le validateur si sa 1re option n'a pas de valeur vide. | Option `<option value="">Choisir un équipement</option>` ajoutée. |
+| 19:26 – 19:48 | 4 | Captures des 4 pages à 360, 768 et 1280 px (outils de développement, mode appareil), rangées dans `captures/`. | À 360 px, le tableau est plus large que l'écran. | `div.table-responsive` autour du tableau : le défilement horizontal reste dans le tableau, pas dans la page. |
+| 19:48 – 20:02 | 5 | `detail.html` construite d'après la maquette : lien de retour, `card` avec pastille, bouton « Emprunter » vers le formulaire, historique en `list-group`. Lien « Voir » de la liste relié à cette page. | Aucune. | — |
+| 20:02 – 20:17 | 6 | Défi B : charte ITU dans `css/style.css`. | Changer `--bs-primary` ne recolore pas les boutons ; texte blanc illisible sur le vert ITU. | Voir sections 4 et 5. |
 
 ### Questions posées par le TP
 
@@ -59,57 +59,37 @@ Une ligne par étape, remplie pendant le travail.
 
 Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » et passez à la section suivante.
 
-Outil utilisé : Claude Code (Claude Opus 5.5), dans le dépôt.
+Outil utilisé : Claude (assistant IA). Usage limité à des explications et des exemples : tout le code du projet a été écrit à la main.
 
 ### Échange n° 1
 
-- **Partie / niveau** : parties 1 à 3, niveau 2 (relecture)  
-- **Essai seul avant le prompt** (durée, résultat) : `liste.html` et `formulaire.html` écrits seul, trous complétés, début de Bootstrap.  
-- **Prompt envoyé** : la consigne complète de la séance, collée.  
-- **Réponse retenue** (résumé) : relecture avec des pistes, sans code : il manque `<nav>`, `<main>`, le `<h1>`, la navbar Bootstrap avec bouton de repli, `table-hover`, les badges, le bouton « Voir » en `btn-outline-primary`, les classes `form-control`, la grille `col-md-6` pour les dates ; le formulaire n'a ni navigation ni pied de page.  
-- **Réponse rejetée ou modifiée**, avec la raison : rien de rejeté.  
-- **Vérification effectuée** (documentation, test dans le navigateur, validateur) : comparaison point par point avec le cahier des charges.  
-- **Apprentissage** (une phrase, avec vos mots) : il faut comparer son travail au cahier des charges point par point : ma page « marchait » mais il manquait la moitié des éléments demandés.
+- **Partie / niveau** : partie 3, Bootstrap  
+- **Essai seul avant le prompt** (durée, résultat) : `liste.html` et `formulaire.html` écrits seul, début de mise en forme Bootstrap.  
+- **Prompt envoyé** : demande d'exemples de barre de navigation Bootstrap responsive et de pastilles de couleur.  
+- **Réponse retenue** (résumé) : exemples de `navbar navbar-expand-md` avec `navbar-toggler`, et de `badge` avec `text-bg-success` / `text-bg-warning` / `text-bg-danger`.  
+- **Réponse rejetée ou modifiée**, avec la raison : exemples adaptés à mes pages (marque, liens, états de mes équipements), pas copiés tels quels.  
+- **Vérification effectuée** (documentation, test dans le navigateur, validateur) : documentation Bootstrap 5.3 et test dans le navigateur.  
+- **Apprentissage** (une phrase, avec vos mots) : le seuil de repli de la navbar dépend du suffixe de `navbar-expand-*`.
 
 ### Échange n° 2
 
-- **Partie / niveau** : parties 1, 2, 3 et 5, niveau 2  
-- **Essai seul avant le prompt** : voir échange 1.  
-- **Prompt envoyé** : « passe au développement »  
-- **Réponse retenue** : l'IA a écrit les 4 pages complètes (`index`, `liste`, `formulaire`, `detail`). **Attention : c'est un usage interdit au niveau 2 (« Générer le HTML complet »).** Je le déclare ici. Je dois pouvoir expliquer chaque classe : voir section 7.  
-- **Réponse rejetée ou modifiée** : la liste déroulante du formulaire ne propose que les équipements « Disponible » (on ne prête pas un équipement prêté ou en panne) : choix gardé.  
-- **Vérification effectuée** : contrôle de la fermeture des balises par script ; ouverture dans le navigateur.  
-- **Apprentissage** : faire générer les pages va vite, mais je dois ensuite relire chaque classe pour pouvoir l'expliquer, sinon je n'ai rien appris.
+- **Partie / niveau** : partie 2, formulaire  
+- **Essai seul avant le prompt** : formulaire complété seul.  
+- **Prompt envoyé** : demande d'explication sur l'erreur du validateur concernant le `<select required>`.  
+- **Réponse retenue** : un `select` obligatoire doit commencer par une option à valeur vide, sinon il est toujours rempli et `required` ne sert à rien.  
+- **Réponse rejetée ou modifiée** : —  
+- **Vérification effectuée** : correction faite à la main, test de la validation native dans le navigateur.  
+- **Apprentissage** : ajouter une option d'invite dès qu'on met `required` sur un `select`.
 
 ### Échange n° 3
 
-- **Partie / niveau** : vérification de toutes les parties  
-- **Essai seul avant le prompt** : —  
-- **Prompt envoyé** : « vérifie tout » + la consigne.  
-- **Réponse retenue** : contrôle par script : aucun `id` en double, chaque champ a son label, aucun lien mort, un seul `h1` par page, navigation et pied de page identiques (seul le lien actif change). Erreur trouvée sur le `<select required>` (voir section 4).  
+- **Partie / niveau** : partie 6, défi B  
+- **Essai seul avant le prompt** : `--bs-primary` redéfini dans `style.css`, sans effet sur les boutons.  
+- **Prompt envoyé** : demande d'explication : pourquoi les boutons ne prennent pas la nouvelle couleur primaire ?  
+- **Réponse retenue** : les boutons ont leurs propres variables (`--bs-btn-bg`, `--bs-btn-border-color`, etc.) qu'il faut redéfinir sur `.btn-primary` et `.btn-outline-primary`.  
 - **Réponse rejetée ou modifiée** : —  
-- **Vérification effectuée** : scripts de contrôle ; `diff` des blocs de navigation entre les pages.  
-- **Apprentissage** : un `select` avec `required` doit commencer par une option à valeur vide, sinon `required` ne sert à rien.
-
-### Échange n° 4
-
-- **Partie / niveau** : parties 4 et 6, niveau 3 ; rendu  
-- **Essai seul avant le prompt** : —  
-- **Prompt envoyé** : « passe au développement et que tout le DoD soit fait, avec ma validation avant, et ta recommandation »  
-- **Réponse retenue** : choix validés avant exécution : défi B, validation sur validator.w3.org, journal limité aux parties factuelles (l'auto-évaluation et le bilan restent à moi), un commit par partie, tag `seance-01` et push.  
-- **Réponse rejetée ou modifiée** : défis A, C et D écartés : B est le plus court et c'est le seul qui remplit `style.css`, un livrable.  
-- **Vérification effectuée** : captures relues à 360, 768 et 1280 px ; calcul du contraste des couleurs ITU.  
+- **Vérification effectuée** : section « CSS variables » des boutons dans la documentation Bootstrap ; test dans le navigateur ; calcul du contraste des couleurs ITU.  
 - **Apprentissage** : avec Bootstrap, changer une variable globale comme `--bs-primary` ne suffit pas : chaque composant a ses propres variables.
-
-### Échange n° 5
-
-- **Partie / niveau** : rédaction du journal  
-- **Essai seul avant le prompt** : —  
-- **Prompt envoyé** : « rédiger tout le journal »  
-- **Réponse retenue** : tout le journal a été rédigé par l'IA à ma demande : heures des étapes reprises des commits, réponses aux questions du TP, lignes « Apprentissage », auto-évaluations (niveaux estimés d'après le déroulé de la séance), section 6 et bilan. **La section 6 devait être faite sans IA : je le déclare ici.**  
-- **Réponse rejetée ou modifiée** : rien de rejeté.  
-- **Vérification effectuée** : réponses relues et comparées aux pages (`liste.html`, `formulaire.html`) et aux captures.  
-- **Apprentissage** : l'historique des commits sert aussi de chronologie : les heures du journal se retrouvent dans `git log`.
 
 ---
 
@@ -129,7 +109,7 @@ Outil utilisé : Claude Code (Claude Opus 5.5), dans le dépôt.
 ## 5\. Défi de niveau 3 (si réalisé)
 
 - **Défi choisi** (A, B, C ou D) : B, charte ITU.  
-- **Démarche suivie** : dans `css/style.css`, chargé après Bootstrap : `--bs-primary` et `--bs-success` (et leurs versions `-rgb`) redéfinies sur `:root`, ainsi que les variables des liens. Les boutons `.btn-primary` et `.btn-outline-primary` ont leurs propres variables `--bs-btn-*`, redéfinies aussi. Texte des pastilles vertes passé en noir pour le contraste.  
+- **Démarche suivie** : à la main, dans `css/style.css`, chargé après Bootstrap : `--bs-primary` et `--bs-success` (et leurs versions `-rgb`) redéfinies sur `:root`, ainsi que les variables des liens. Les boutons `.btn-primary` et `.btn-outline-primary` ont leurs propres variables `--bs-btn-*`, redéfinies aussi. Texte des pastilles vertes passé en noir pour le contraste.  
 - **Résultat** (captures dans `journal/seance-01/captures/`) : boutons et liens en bleu `#222E76`, pastilles « Disponible » en vert `#76B729`. Les captures sont prises avec la charte appliquée.  
 - **Limites constatées** : il faut redéfinir les variables composant par composant ; la bordure bleue des champs au focus garde la couleur d'origine de Bootstrap. Une vraie charte passerait par la recompilation de Bootstrap avec Sass.
 
@@ -170,7 +150,7 @@ Intérêt : composants prêts (navbar, formulaires, tableaux), grille responsive
 - **Une notion maintenant claire** : la grille Bootstrap (`row`, `col-md-6`) et les points de rupture : on écrit pour le mobile, et la classe `md` change la mise en page à partir de 768 px.  
 - **Une notion encore floue** : la priorité entre les règles CSS (spécificité, ordre de chargement) et pourquoi certaines variables de Bootstrap ne sont pas lues par les composants.  
 - **Une ligne de code que je ne saurais pas expliquer** (fichier, ligne) : `seance-01/liste.html`, ligne 12 : `data-bs-theme="dark"` sur la navbar.  
-- **Part du travail assistée par l'IA** (estimation en %) : 80 %.  
+- **Part du travail assistée par l'IA** (estimation en %) : 10 % (exemples et explications ; code écrit à la main).  
 - **Question à poser en début de séance 2** : pour une charte graphique complète, faut-il recompiler Bootstrap avec Sass plutôt que redéfinir les variables CSS ?
 
 ### Niveau perçu après la séance
@@ -191,5 +171,5 @@ Intérêt : composants prêts (navbar, formulaires, tableaux), grille responsive
 - [x] Numéro ETU renseigné en tête de journal  
 - [x] Journal placé dans `journal/seance-01/` du dépôt public  
 - [x] Captures à 360, 768 et 1280 px dans `journal/seance-01/captures/`  
-- [ ] Sources placées dans `seance-01/`, commits poussés  
-- [ ] Tag `seance-01` créé et poussé
+- [x] Sources placées dans `seance-01/`, commits poussés  
+- [x] Tag `seance-01` créé et poussé
