@@ -8,7 +8,7 @@
 | **Durée réelle** | 2 h 20 |
 | **Dépôt public** | https://github.com/mioraralevason/m1-pret-materiel |
 | **Chemin de ce journal** | `journal/seance-01/journal-seance-01.md` |
-| **Dernier commit** | 22/12/2026 à 10:29:55 |
+| **Dernier commit** | 22/12/2026 à 10:43:09 |
 
 ---
 
@@ -32,7 +32,7 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 | :---- | :---- | :---- | :---- | :---- |
 | 18:59 – 19:16 | 1 | J'ai complété les éléments manquants de la page `liste.html` : langue française, encodage UTF-8, balises `header`, `nav`, `main` et `footer`, ainsi que le lien vers `detail.html`. J'ai également ajouté trois équipements, dont un avec l'état « Prêté » et un avec l'état « En panne ». | Dans ma première version, j'avais utilisé des `div` à la place des balises `nav` et `main`, et un `h3` comme titre principal. | J'ai repris les balises sémantiques adaptées et utilisé un seul `h1` pour le titre principal de la page. |
 | 19:16 – 19:26 | 2 | J'ai complété les attributs du formulaire : `name="emprunteur"`, `type="email"`, `type="date"` et `type="submit"`. J'ai repris le même en-tête, la même navigation et le même pied de page que dans `liste.html`. J'ai testé la validation native avec un champ vide, une adresse e-mail incorrecte et un clic sur un label. | Ma première version du formulaire ne contenait ni navigation ni pied de page. | J'ai repris le squelette commun utilisé dans `liste.html`. |
-| 18:59 – 19:26 | 3 | J'ai utilisé Bootstrap pour la navigation, le conteneur, le tableau, les pastilles d'état, les boutons et les champs du formulaire. J'ai notamment utilisé `navbar`, `navbar-expand-md`, `container`, `my-4`, `table-striped`, `table-hover`, `badge`, `btn-sm`, `btn-outline-primary`, `form-control`, `form-select`, `row` et `col-md-6`. | Le validateur refusait un `select required` dont la première option n'avait pas de valeur vide. | J'ai ajouté en première position une option avec `value=""` et le texte « Choisir un équipement ». |
+| 18:59 – 19:26 | 3 | J'ai utilisé Bootstrap pour la navigation, le conteneur, le tableau, les pastilles d'état, les boutons et les champs du formulaire. J'ai notamment utilisé `navbar`, `navbar-expand-md`, `container`, `my-4`, `table-striped`, `table-hover`, `badge`, `btn-sm`, `btn-outline-primary`, `form-control`, `form-select`, `row`, `col-md-6` et `btn-primary`, ainsi que `border-top text-center text-body-secondary` pour le pied de page. | Le validateur refusait un `select required` dont la première option n'avait pas de valeur vide. | J'ai ajouté en première position une option avec `value=""` et le texte « Choisir un équipement ». |
 | 19:26 – 19:48 | 4 | J'ai testé les quatre pages à 360 px, 768 px et 1280 px avec les outils de développement du navigateur. J'ai enregistré les captures dans le dossier `captures/`. | À 360 px, le tableau était plus large que l'écran. | J'ai placé le tableau dans une `div` avec la classe `table-responsive`. Le défilement horizontal reste ainsi limité au tableau. |
 | 19:48 – 20:02 | 5 | J'ai construit `detail.html` à partir de la maquette. La page contient un lien de retour, une carte présentant l'équipement, une pastille d'état, un bouton « Emprunter » menant au formulaire et un historique des prêts avec `list-group`. J'ai également relié le lien « Voir » de la liste à cette page. | Aucune difficulté importante. | Sans objet. |
 | 20:02 – 20:17 | 6 | J'ai choisi le défi B pour appliquer la charte graphique ITU dans `css/style.css`. | La modification de `--bs-primary` ne changeait pas à elle seule la couleur des boutons. Le texte blanc était également peu lisible sur le vert ITU. | J'ai redéfini les variables propres aux boutons Bootstrap et utilisé du texte noir sur les pastilles vertes pour améliorer le contraste. |
@@ -120,7 +120,7 @@ Un framework CSS fournit des composants et des classes déjà préparés, facili
 
 - **Une notion maintenant claire** : J'ai mieux compris la grille Bootstrap, notamment l'utilisation de `row` et `col-md-6`, ainsi que les points de rupture pour adapter l'affichage aux différentes tailles d'écran.  
 - **Une notion encore floue** : Je dois encore approfondir la priorité des règles CSS, la spécificité et le fonctionnement des variables utilisées par les composants Bootstrap.  
-- **Une ligne de code que je dois encore mieux comprendre** : Dans `seance-01/liste.html`, la ligne contenant `data-bs-theme="dark"` sur la barre de navigation.  
+- **Une ligne de code que je dois encore mieux comprendre** : Dans `seance-01/liste.html` (ligne 12, identique dans les quatre pages), la ligne contenant `data-bs-theme="dark"` sur la barre de navigation.  
 - **Part du travail assistée par l'IA** (estimation) : 10 %.  
 - **Question à poser en début de séance 2** : Pour appliquer une charte graphique complète, est-il préférable de recompiler Bootstrap avec Sass plutôt que de redéfinir les variables CSS composant par composant ?
 
