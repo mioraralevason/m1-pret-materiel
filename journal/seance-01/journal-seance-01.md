@@ -73,7 +73,7 @@ Outil utilisé : Claude.
 | Le tableau débordait de l'écran sur un téléphone de 360 px. | Les quatre colonnes du tableau nécessitaient plus de largeur que l'écran. | J'ai ajouté la classe `table-responsive` sur le conteneur du tableau. | Tester les tableaux sur petit écran dès le début. |
 | La modification de `--bs-primary` ne changeait pas la couleur des boutons. | Les boutons utilisent aussi des variables CSS qui leur sont propres. | J'ai redéfini les variables `--bs-btn-*` sur les classes des boutons concernés. | Consulter les variables CSS propres à chaque composant Bootstrap. |
 | Le texte blanc était difficile à lire sur les pastilles vertes. | Le contraste entre le blanc et le vert `#76B729` était insuffisant. | J'ai utilisé du texte noir sur les pastilles vertes. | Vérifier le contraste entre le texte et la couleur de fond. |
-| validator.w3.org et validator.nu renvoient des erreurs de service 503 et 502. | Indisponibilité temporaire des services, et non le code des pages. | La validation devra être relancée lorsque les services seront disponibles. | — |
+| validator.w3.org et validator.nu renvoient des erreurs de service 503 et 502. | Indisponibilité temporaire des services, et non le code des pages. | Validation faite en local avec le Nu Html Checker, le moteur de validator.w3.org : aucune erreur. | Garder une solution de validation locale. |
 
 ---
 
@@ -138,7 +138,7 @@ Un framework CSS fournit des composants et des classes déjà préparés, facili
 
 ## 8\. Liste de contrôle avant rendu
 
-- [ ] Pages validées sans erreur  
+- [x] Pages validées sans erreur  
 - [x] Numéro ETU renseigné en tête de journal  
 - [x] Journal placé dans `journal/seance-01/` du dépôt public  
 - [x] Captures à 360, 768 et 1280 px dans `journal/seance-01/captures/`  
