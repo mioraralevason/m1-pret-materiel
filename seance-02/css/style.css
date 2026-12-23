@@ -1,0 +1,37 @@
+/* Défi B : charte ITU (bleu 222E76, vert 76B729) via les variables CSS de Bootstrap 5.3 */
+
+:root {
+  --bs-primary: #222E76;
+  --bs-primary-rgb: 34, 46, 118;
+  --bs-success: #76B729;
+  --bs-success-rgb: 118, 183, 41;
+  /* les liens ne lisent pas --bs-primary : ils ont leurs propres variables */
+  --bs-link-color: #222E76;
+  --bs-link-color-rgb: 34, 46, 118;
+  --bs-link-hover-color: #1B255E;
+  --bs-link-hover-color-rgb: 27, 37, 94;
+}
+
+/* les boutons sont compilés avec la couleur d'origine : on redéfinit leurs variables */
+.btn-primary {
+  --bs-btn-bg: #222E76;
+  --bs-btn-border-color: #222E76;
+  --bs-btn-hover-bg: #1B255E;
+  --bs-btn-hover-border-color: #1B255E;
+  --bs-btn-active-bg: #1B255E;
+  --bs-btn-active-border-color: #1B255E;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: #222E76;
+  --bs-btn-border-color: #222E76;
+  --bs-btn-hover-bg: #222E76;
+  --bs-btn-hover-border-color: #222E76;
+  --bs-btn-active-bg: #222E76;
+  --bs-btn-active-border-color: #222E76;
+}
+
+/* texte blanc sur #76B729 : contraste 2,4:1, sous le minimum 4,5:1. Le noir donne 8,6:1 */
+.text-bg-success {
+  color: #000 !important;
+}
