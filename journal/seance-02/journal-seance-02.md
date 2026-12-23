@@ -2,9 +2,9 @@
 
 |  |  |
 | :---- | :---- |
-| **Numéro ETU** |  |
-| **Nom et prénom** |  |
-| **Date** |  |
+| **Numéro ETU** |ETU002528  |
+| **Nom et prénom** |  RALEVASON Miora|
+| **Date** | 23/12/2026 |
 | **Durée réelle** |  |
 | **Dépôt public** |  |
 | **Chemin de ce journal** | `journal/seance-02/journal-seance-02.md` |
@@ -31,8 +31,8 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 
 | Heure | Partie | Actions réalisées | Difficulté rencontrée | Solution trouvée |
 | :---- | :---- | :---- | :---- | :---- |
-|  | 1 |  |  |  |
-|  | 2 |  |  |  |
+| 15:19 -15:48 | 1 |  |  |  |
+| 15:49 - 16:29 | 2 |  |  |  |
 |  | 3 |  |  |  |
 |  | 4 |  |  |  |
 |  | 5 |  |  |  |

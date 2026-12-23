@@ -11,15 +11,15 @@
   <header>
     <nav class="navbar navbar-expand-md bg-dark" data-bs-theme="dark">
       <div class="container">
-        <a class="navbar-brand" href="index.html">Prêt de matériel</a>
+        <a class="navbar-brand" href="index.php">Prêt de matériel</a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"
                 aria-controls="menu" aria-expanded="false" aria-label="Afficher la navigation">
           <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="menu">
           <ul class="navbar-nav ms-auto">
-            <li class="nav-item"><a class="nav-link" href="liste.html">Équipements</a></li>
-            <li class="nav-item"><a class="nav-link" href="formulaire.html">Nouveau prêt</a></li>
+            <li class="nav-item"><a class="nav-link" href="liste.php">Équipements</a></li>
+            <li class="nav-item"><a class="nav-link" href="formulaire.php">Nouveau prêt</a></li>
           </ul>
         </div>
       </div>
@@ -27,7 +27,7 @@
   </header>
 
   <main class="container my-4">
-    <a href="liste.html" class="d-inline-block mb-3">← Retour à la liste</a>
+    <a href="liste.php" class="d-inline-block mb-3">← Retour à la liste</a>
 
     <article class="card mb-4">
       <div class="card-body">
@@ -36,7 +36,7 @@
           <span class="badge text-bg-success">Disponible</span>
         </div>
         <p class="card-text text-body-secondary">Salle B12 · acheté en 2023</p>
-        <a href="formulaire.html" class="btn btn-primary">Emprunter</a>
+        <a href="formulaire.php" class="btn btn-primary">Emprunter</a>
       </div>
     </article>
 
