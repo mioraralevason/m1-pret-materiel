@@ -3,6 +3,14 @@ require __DIR__ . '/inc/db.php';
 
 $pdo = connecter();
 $equipements = $pdo->query('SELECT * FROM equipements ORDER BY reference')->fetchAll();
+
+//Conversion pastille couleur
+$couleurs_etat = [
+    'disponible' => 'success',
+    'prêté' => 'warning',
+    'en panne' => 'danger'
+];
+
 ?>
 <!-- ... en-tête et navigation de la séance 1 ... -->
 <!DOCTYPE html>
@@ -50,14 +58,11 @@ $equipements = $pdo->query('SELECT * FROM equipements ORDER BY reference')->fetc
               <td><?= e($eq['designation']) ?></td>
               <!-- Pastille de couleur selon l'état (comme en seance 1) / Comparaison insensible à la casse et insensible au accent-->
               <td>
-                <?php if (iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', strtolower($eq['etat'])) === 'disponible'): ?>
-                  <span class="badge text-bg-success"><?= e($eq['etat']) ?></span>
-                <?php elseif (iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', strtolower($eq['etat'])) === 'prete'): ?>
-                  <span class="badge text-bg-warning"><?= e($eq['etat']) ?></span>
-                <?php elseif (iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', strtolower($eq['etat'])) === 'en panne'): ?>
-                  <span class="badge text-bg-danger"><?= e($eq['etat']) ?></span>
+                <?php $etat = strtolower($eq['etat']); ?>
+                <?php if (isset($couleurs_etat[$etat])): ?>
+                  <span class="badge text-bg-<?= $couleurs_etat[$etat] ?>"><?= e($eq['etat']) ?></span>
                 <?php else: ?>
-                  <span class="badge text-bg-secondary"><?= iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', strtolower($eq['etat'])) ?></span>
+                  <span class="badge text-bg-secondary"><?= e($eq['etat']) ?></span>
                 <?php endif; ?>
               </td>
               <td><a class="btn btn-sm btn-outline-primary" href="detail.php?id=<?= (int) $eq['id'] ?>">Voir</a></td>

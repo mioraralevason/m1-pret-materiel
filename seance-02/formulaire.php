@@ -1,3 +1,98 @@
+<!--La même page affiche le formulaire (requête GET) et traite l'envoi (requête POST) -->
+<?php
+  require __DIR__ . '/inc/db.php';
+  ini_set('display_errors', 1);
+  ini_set('display_startup_errors', 1);
+  error_reporting(E_ALL);
+
+  $pdo = connecter();
+
+  $erreurs = [];
+
+  //Traitement de l'envoi du formulaire
+  if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    //Récupération des données du formulaire
+    $emprunteur = trim($_POST['emprunteur'] ?? '');
+    $email = trim($_POST['email'] ?? '');
+    $equipement = trim($_POST['equipement'] ?? '');
+    $date_sortie = trim($_POST['date_sortie'] ?? '');
+    $date_retour = trim($_POST['date_retour'] ?? '');
+    $remarques = trim($_POST['remarques'] ?? '');
+
+    //Validation des données et enregistrement dans la base de données si tout est correct
+    if ($emprunteur === '') {
+      $erreurs[] = "Le nom de l'emprunteur est requis.";
+    }
+    if ($email === '') {
+      $erreurs[] = "L'e-mail est requis.";
+    }
+    if ($equipement === '') {
+      $erreurs[] = "L'équipement est requis.";
+    }
+    if ($date_sortie === '') {
+      $erreurs[] = "La date de sortie est requise.";
+    }
+    if ($date_retour === '') {
+      $erreurs[] = "La date de retour est requise.";
+    }
+    if (!empty($date_sortie) && !empty($date_retour) && $date_sortie > $date_retour) {
+      $erreurs[] = "La date de sortie ne peut pas être postérieure à la date de retour.";
+    }
+    if (empty($erreurs)) {
+      // Enregistrement du prêt dans la base de données
+      // Passage de l'état de l'équipement à "Prêté"
+      // Une seule transaction pour garantir la cohérence des données
+      $pdo->beginTransaction();
+      try {
+        // Insertion du prêt
+        $stmt = $pdo->prepare('INSERT INTO prets (emprunteur, email, equipement_id, date_sortie, date_retour_prevue, remarques) VALUES (?, ?, ?, ?, ?, ?)');
+        $stmt->execute([$emprunteur, $email, $equipement, $date_sortie, $date_retour, $remarques]);
+        // Mise à jour de l'état de l'équipement
+        $stmt = $pdo->prepare('UPDATE equipements SET etat = ? WHERE id = ?');
+        $stmt->execute(['Prêté', $equipement]);
+        $pdo->commit();
+        // Redirection vers la liste des prêts après l'enregistrement
+        header('Location: liste.php');
+        exit;
+      } catch (Exception $e) {
+        $pdo->rollBack();
+        $erreurs[] = "Une erreur est survenue lors de l'enregistrement du prêt : " . $e->getMessage();
+      }
+    }
+
+  }
+  // Récupération des équipements disponibles pour afficher le formulaire
+  $equipements = $pdo->query('SELECT * FROM equipements ORDER BY reference')->fetchAll();
+  $equipements_disponibles = array_filter($equipements, function ($eq) {
+      return strtolower($eq['etat']) === 'disponible';
+  });
+
+  // Si l'adresse est formulaire.php?equipement=n, on pré-remplit le champ équipement avec l'id n si l'équipement est disponible
+  $equipement_id = null;
+  if (isset($_GET['equipement'])) {
+      $equipement_id = (int)$_GET['equipement'];
+      $equipement_trouve = false;
+      foreach ($equipements_disponibles as $eq) {
+          if ((int)$eq['id'] === $equipement_id) {
+              $equipement_trouve = true;
+              break;
+          }
+      }
+      if (!$equipement_trouve) {
+          $equipement_id = null; // Réinitialiser si l'équipement n'est pas disponible
+      }
+  }
+
+  // Recuperation des valeurs précédemment saisies pour pré-remplir le formulaire en cas d'erreurs
+  if (!empty($erreurs)) {
+      $emprunteur = $_POST['emprunteur'] ?? '';
+      $email = $_POST['email'] ?? '';
+      $equipement = $_POST['equipement'] ?? '';
+      $date_sortie = $_POST['date_sortie'] ?? '';
+      $date_retour = $_POST['date_retour'] ?? '';
+      $remarques = $_POST['remarques'] ?? '';
+  }
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -28,40 +123,55 @@
 
   <main class="container my-4">
     <h1 class="mb-3">Nouveau prêt</h1>
+    <!-- Affichage des erreurs si elles existent -->
+    <?php if (!empty($erreurs)): ?>
+      <div class="alert alert-danger" role="alert">
+        <ul class="mb-0">
+          <?php foreach ($erreurs as $erreur): ?>
+            <li><?= e($erreur) ?></li>
+          <?php endforeach; ?>
+        </ul>
+      </div>
+    <?php endif; ?>
+    <!-- Formulaire de prêt avec valeur saisi si elles existent -->
     <form action="#" method="post">
       <div class="mb-3">
         <label for="emprunteur" class="form-label">Nom de l'emprunteur</label>
-        <input type="text" id="emprunteur" name="emprunteur" class="form-control" required>
+        <input type="text" id="emprunteur" name="emprunteur" class="form-control" value="<?= isset($emprunteur) ? e($emprunteur) : '' ?>" required>
       </div>
 
       <div class="mb-3">
         <label for="email" class="form-label">E-mail</label>
-        <input type="email" id="email" name="email" class="form-control" required>
+        <input type="email" id="email" name="email" class="form-control" value="<?= isset($email) ? e($email) : '' ?>" required>
       </div>
 
       <div class="mb-3">
         <label for="equipement" class="form-label">Équipement</label>
+        <!-- Sélection des équipements disponibles avec gestion du pré-remplissage si l'URL contient ?equipement=n et equipement_id existe -->
         <select id="equipement" name="equipement" class="form-select" required>
-          <option value="">Choisir un équipement</option>
-          <option value="VP-001">Vidéoprojecteur</option>
-          <option value="APN-001">Appareil photo</option>
+          <option value="">-- Sélectionnez un équipement --</option>
+          <?php foreach ($equipements_disponibles as $eq): ?>
+            <option value="<?= e($eq['id']) ?>" <?= (isset($equipement) && $equipement == $eq['id']) || (isset($equipement_id) && $equipement_id == $eq['id']) ? 'selected' : '' ?>>
+              <?= e($eq['reference']) ?> - <?= e($eq['designation']) ?>
+            </option>
+          <?php endforeach; ?>
         </select>
       </div>
 
       <div class="row mb-3">
         <div class="col-md-6 mb-3 mb-md-0">
           <label for="date_sortie" class="form-label">Date de sortie</label>
-          <input type="date" id="date_sortie" name="date_sortie" class="form-control" required>
+          <input type="date" id="date_sortie" name="date_sortie" class="form-control" value="<?= isset($date_sortie) ? e($date_sortie) : '' ?>" required>
         </div>
         <div class="col-md-6">
           <label for="date_retour" class="form-label">Retour prévu</label>
-          <input type="date" id="date_retour" name="date_retour" class="form-control" required>
+          <input type="date" id="date_retour" name="date_retour" class="form-control" value="<?= isset($date_retour) ? e($date_retour) : '' ?>" required>
         </div>
       </div>
 
       <div class="mb-3">
         <label for="remarques" class="form-label">Remarques</label>
-        <textarea id="remarques" name="remarques" rows="3" class="form-control"></textarea>
+        <textarea id="remarques" name="remarques" rows="3" class="form-control"><?= isset($remarques) ? e($remarques) : '' ?></textarea>
       </div>
 
       <button type="submit" class="btn btn-primary">Enregistrer le prêt</button>
