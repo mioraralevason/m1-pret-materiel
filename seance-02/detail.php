@@ -53,6 +53,7 @@ require __DIR__ . '/inc/header.php';
       <?php else: ?>
         <?php foreach ($prets as $pret): ?>
           <li class="list-group-item">
+            <!-- Expérience B : corrigé, nom de l'emprunteur échappé avec e() (htmlspecialchars) -->
             <strong><?= e($pret['emprunteur']) ?></strong> - Sorti le <?= e($pret['date_sortie']) ?>, <?php if(!empty($pret['date_retour_effective'])) { echo "retourné le " . e($pret['date_retour_effective']); } elseif(!empty($pret['date_retour_prevue'])) { echo "retour prévu le " . e($pret['date_retour_prevue']); } else { echo "non retourné"; } ?>
             <?php if(!empty($pret['remarques'])): ?>
               <br><em>Remarques :</em> <?= e($pret['remarques']) ?>

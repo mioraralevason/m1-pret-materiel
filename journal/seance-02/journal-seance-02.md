@@ -31,12 +31,12 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 
 | Heure | Partie | Actions réalisées | Difficulté rencontrée | Solution trouvée |
 | :---- | :---- | :---- | :---- | :---- |
-| 15:19 - 15:48 | 1 |  |  |  |
-| 15:49 - 16:29 | 2 |  |  |  |
-| 19:10 -20H10 (23 Dec 2026) + 20H - 21:04(24 Dec 2026)  | 3 |  |  |  |
-| 21H05 - 22H10 + 18H - 18H38 (26 Dec 2026) | 4 |  |  |  |
-| 18H38 -  | 5 |  |  |  |
-|  | 6 |  |  |  |
+| 15:19 - 15:48 | 1 | J'ai mis en place le dossier `seance-02` : `schema.sql` (tables `equipements` et `prets`, données de départ), `inc/db.php` (fonction `connecter()` avec `PDO::ERRMODE_EXCEPTION` et `FETCH_ASSOC`, fonction `e()` pour l'échappement), `init.php` pour créer la base, et `.gitignore` pour ne pas versionner le fichier `.sqlite`. J'ai lancé `php init.php` deux fois pour comparer. | À compléter | À compléter |
+| 15:49 - 16:29 | 2 | J'ai transformé `liste.html` en `liste.php` : récupération des équipements avec `$pdo->query(...)->fetchAll()`, boucle `foreach` pour générer les lignes du tableau, affichage échappé avec `e()`, lien « Voir » vers `detail.php?id=` avec `(int)`. J'ai remplacé les liens `.html` par `.php` dans la navigation. | La pastille de couleur dépend de l'état, et la comparaison avec « Prêté » posait problème à cause de l'accent et de la casse. | J'ai d'abord utilisé `strtolower` et `iconv(... 'ASCII//TRANSLIT//IGNORE' ...)` pour comparer sans accent. |
+| 19:10 -20H10 (23 Dec 2026) + 20H - 21:04(24 Dec 2026)  | 3 | J'ai écrit le traitement du formulaire dans `formulaire.php` : même page pour l'affichage (GET) et l'envoi (POST), validation des champs (requis, e-mail avec `filter_var`, date de retour après la sortie), réaffichage des erreurs et des valeurs saisies, liste des équipements disponibles uniquement, présélection avec `?equipement=n`, insertion du prêt et passage de l'équipement à « Prêté » dans une transaction, puis redirection. | Le test `iconv` de la partie 2 était répété pour chaque état et devenait difficile à lire. | J'ai remplacé les conditions par un tableau `$couleurs_etat` qui associe chaque état à une couleur Bootstrap. |
+| 21H05 - 22H10 + 18H - 18H38 (26 Dec 2026) | 4 | J'ai écrit `detail.php` : identifiant lu avec `filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT)`, code 404 si l'identifiant est invalide ou inexistant, affichage de l'équipement et de l'historique des prêts (plus récent en premier, date de retour effective si elle existe), bouton « Emprunter » seulement si l'équipement est disponible. La redirection de `formulaire.php` mène maintenant à `detail.php?id=` de l'équipement concerné. | Dans `formulaire.php`, quand l'équipement choisi n'était pas disponible, l'erreur était ajoutée mais la transaction s'exécutait quand même : le prêt était enregistré malgré l'erreur. | J'ai placé la transaction dans un nouveau bloc `if (empty($erreurs))`, exécuté après la vérification de l'équipement. |
+| 18H38 - 18H54 | 5 | J'ai compté les lignes identiques entre les pages (30 par page, 120 au total), puis créé `inc/header.php` et `inc/footer.php`. Chaque page définit `$titre` et `$page` avant `require`, ce qui permet de faire varier le titre et le lien actif sans dupliquer le fichier. Les quatre pages utilisent ces deux fichiers. | `index.php` ne chargeait pas `inc/db.php`, donc la fonction `e()` utilisée dans `header.php` n'y existait pas. | J'ai ajouté `require_once __DIR__ . '/db.php';` dans `header.php` : `require_once` évite de charger deux fois le fichier sur les pages qui l'incluent déjà. |
+| 18H54 - 20H11 | 6 | Expérience A : recherche sur la désignation dans `liste.php` (`?q=`), d'abord par concaténation, test avec `' OR '1'='1`, puis correction avec une requête préparée. Expérience B : nom de l'emprunteur affiché sans `e()` dans `detail.php`, test avec `<script>alert('XSS')</script>`, puis correction. J'ai aussi passé les tests du formulaire (section 3). | Après la correction de l'expérience A, la recherche pouvait ne renvoyer aucune ligne et le tableau restait vide sans message. | J'ai ajouté une ligne « Aucun équipement trouvé. » quand `$equipements` est vide. |
 |  | 7 |  |  |  |
 
 ### Questions posées par le TP
@@ -73,12 +73,12 @@ Le fichier `.sqlite` n'est pas versionné car il est généré automatiquement p
 
 | Test | Résultat observé | Conforme au cahier des charges ? |
 | :---- | :---- | :---- |
-| Formulaire vide |  |  |
-| E-mail invalide |  |  |
-| Retour antérieur à la sortie |  |  |
-| Prêt valide : prêt enregistré, état de l'équipement modifié |  |  |
-| Actualisation (F5) après enregistrement |  |  |
-| Équipement déjà prêté, valeur du champ modifiée dans les outils de développement |  |  |
+| Formulaire vide | Dans le navigateur, l'attribut `required` bloque l'envoi. Envoi forcé sans ces contrôles : page réaffichée avec 5 erreurs (nom, e-mail, équipement, date de sortie, date de retour requis), rien n'est enregistré. | Oui |
+| E-mail invalide | `pasunemail` : message « L'adresse e-mail n'est pas valide. », formulaire réaffiché avec les valeurs saisies conservées. | Oui |
+| Retour antérieur à la sortie | Sortie 28/12, retour 26/12 : message « La date de sortie ne peut pas être postérieure à la date de retour. », rien n'est enregistré. | Oui |
+| Prêt valide : prêt enregistré, état de l'équipement modifié | RP-003 : redirection (HTTP 302) vers `detail.php?id=3`, le prêt apparaît dans l'historique et l'état passe de « Disponible » à « Prêté ». | Oui |
+| Actualisation (F5) après enregistrement | F5 recharge `detail.php?id=3` en GET : aucun nouveau prêt (toujours 1 prêt pour RP-003). | Oui |
+| Équipement déjà prêté, valeur du champ modifiée dans les outils de développement | Valeur de l'option changée en `2` (PC-014, déjà prêté) : message « Cet équipement n'existe pas ou n'est plus disponible. », rien n'est enregistré. | Oui |
 
 ---
 
@@ -86,19 +86,22 @@ Le fichier `.sqlite` n'est pas versionné car il est généré automatiquement p
 
 ### Expérience A : injection SQL
 
-- **Requête avec concaténation** (copiez la ligne de code) :  
-- **Recherche normale** (valeur saisie et résultat) :  
+- **Requête avec concaténation** (copiez la ligne de code) : `$sql = "SELECT * FROM equipements WHERE designation LIKE '%$q%' ORDER BY reference";` puis `$pdo->query($sql)`  
+- **Recherche normale** (valeur saisie et résultat) : `Raspberry` → requête `SELECT * FROM equipements WHERE designation LIKE '%Raspberry%' ORDER BY reference`, une seule ligne affichée (RP-003 - Raspberry Pi 4). Tout fonctionne normalement.  
 - **Recherche `' OR '1'='1`** : requête obtenue, résultat affiché, explication :  
-- **Correction appliquée** (copiez la ligne de code) :  
-- **Résultat après correction** :
+  - Requête obtenue : `SELECT * FROM equipements WHERE designation LIKE '%' OR '1'='1%' ORDER BY reference`
+  - Résultat affiché : les 4 équipements (CA-007, PC-014, RP-003, VP-001), alors qu'aucune désignation ne contient ce texte.
+  - Explication : l'apostrophe saisie ferme la chaîne SQL, donc la suite (`OR '1'='1`) n'est plus lue comme du texte mais comme du code SQL. La condition devient `designation LIKE '%'`, vraie pour toutes les lignes. L'utilisateur peut ainsi modifier la requête exécutée par le serveur : c'est une injection SQL.  
+- **Correction appliquée** (copiez la ligne de code) : `$stmt = $pdo->prepare('SELECT * FROM equipements WHERE designation LIKE ? ORDER BY reference');` puis `$stmt->execute(['%' . $q . '%']);`  
+- **Résultat après correction** : `Raspberry` affiche toujours RP-003. `' OR '1'='1` n'affiche plus aucun équipement (« Aucun équipement trouvé. ») : la valeur est envoyée séparément de la requête, elle est traitée comme un simple texte à chercher dans la désignation et ne peut plus modifier le SQL.
 
 ### Expérience B : faille XSS
 
-- **Ligne de code sans échappement** :  
-- **Valeur enregistrée** :  
-- **Comportement observé dans la page** :  
-- **Explication** :  
-- **Correction appliquée et résultat** :
+- **Ligne de code sans échappement** : dans `detail.php`, `<strong><?= $pret['emprunteur'] ?></strong>`  
+- **Valeur enregistrée** : `<script>alert('XSS')</script>` comme nom de l'emprunteur d'un nouveau prêt  
+- **Comportement observé dans la page** : après la redirection vers `detail.php`, une alerte JavaScript « XSS » s'affiche, et le nom de l'emprunteur n'apparaît pas dans l'historique. Dans le code source (Ctrl+U), la balise `<script>` apparaît telle quelle dans l'historique des prêts.  
+- **Explication** : le nom de l'emprunteur est stocké en base puis réinsérée dans la page sans transformation. Le navigateur lit donc `<script>` comme une vraie balise HTML et exécute le code. Comme la valeur est enregistrée, le script s'exécute à chaque visite de la page, pour tous les visiteurs (XSS stockée). Un attaquant pourrait voler des cookies de session ou modifier la page.  
+- **Correction appliquée et résultat** : `<strong><?= e($pret['emprunteur']) ?></strong>`, où `e()` appelle `htmlspecialchars($texte, ENT_QUOTES, 'UTF-8')`. Les caractères `<`, `>`, `"` et `'` sont convertis en entités (`&lt;script&gt;`...). Après rechargement de la page, le nom s'affiche comme du texte, `<script>alert('XSS')</script>`, et aucune alerte ne s'exécute.
 
 ---
 
