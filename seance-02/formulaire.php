@@ -24,7 +24,9 @@
       $erreurs[] = "Le nom de l'emprunteur est requis.";
     }
     if ($email === '') {
-      $erreurs[] = "L'e-mail est requis.";
+    $erreurs[] = "L'e-mail est requis.";
+    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $erreurs[] = "L'adresse e-mail n'est pas valide.";
     }
     if ($equipement === '') {
       $erreurs[] = "L'équipement est requis.";
@@ -42,6 +44,20 @@
       // Enregistrement du prêt dans la base de données
       // Passage de l'état de l'équipement à "Prêté"
       // Une seule transaction pour garantir la cohérence des données
+      //validation que l'équipement est bien disponible avant l'insertion du prêt
+      if ($equipement === '' || !filter_var($equipement, FILTER_VALIDATE_INT) || $equipement <= 0) {
+          $erreurs[] = "Veuillez sélectionner un équipement valide.";
+      } else {
+          $stmt = $pdo->prepare('SELECT etat FROM equipements WHERE id = ?');
+          $stmt->execute([$equipement]);
+          $etat = $stmt->fetchColumn();
+
+          if ($etat === false || strtolower($etat) !== 'disponible') {
+              $erreurs[] = "Cet équipement n'existe pas ou n'est plus disponible.";
+          }
+      }
+    }
+    if (empty($erreurs)) {
       $pdo->beginTransaction();
       try {
         // Insertion du prêt
@@ -51,8 +67,8 @@
         $stmt = $pdo->prepare('UPDATE equipements SET etat = ? WHERE id = ?');
         $stmt->execute(['Prêté', $equipement]);
         $pdo->commit();
-        // Redirection vers la liste des prêts après l'enregistrement
-        header('Location: liste.php');
+        // Redirection vers la page de l'équipement concerné après l'enregistrement
+        header('Location: detail.php?id=' . (int)$equipement);
         exit;
       } catch (Exception $e) {
         $pdo->rollBack();
