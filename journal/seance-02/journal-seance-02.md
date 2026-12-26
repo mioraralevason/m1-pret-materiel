@@ -37,7 +37,7 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 | 21H05 - 22H10 + 18H - 18H38 (26 Dec 2026) | 4 | J'ai écrit `detail.php` : identifiant lu avec `filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT)`, code 404 si l'identifiant est invalide ou inexistant, affichage de l'équipement et de l'historique des prêts (plus récent en premier, date de retour effective si elle existe), bouton « Emprunter » seulement si l'équipement est disponible. La redirection de `formulaire.php` mène maintenant à `detail.php?id=` de l'équipement concerné. | Dans `formulaire.php`, quand l'équipement choisi n'était pas disponible, l'erreur était ajoutée mais la transaction s'exécutait quand même : le prêt était enregistré malgré l'erreur. | J'ai placé la transaction dans un nouveau bloc `if (empty($erreurs))`, exécuté après la vérification de l'équipement. |
 | 18H38 - 18H54 | 5 | J'ai compté les lignes identiques entre les pages (30 par page, 120 au total), puis créé `inc/header.php` et `inc/footer.php`. Chaque page définit `$titre` et `$page` avant `require`, ce qui permet de faire varier le titre et le lien actif sans dupliquer le fichier. Les quatre pages utilisent ces deux fichiers. | `index.php` ne chargeait pas `inc/db.php`, donc la fonction `e()` utilisée dans `header.php` n'y existait pas. | J'ai ajouté `require_once __DIR__ . '/db.php';` dans `header.php` : `require_once` évite de charger deux fois le fichier sur les pages qui l'incluent déjà. |
 | 18H54 - 20H11 | 6 | Expérience A : recherche sur la désignation dans `liste.php` (`?q=`), d'abord par concaténation, test avec `' OR '1'='1`, puis correction avec une requête préparée. Expérience B : nom de l'emprunteur affiché sans `e()` dans `detail.php`, test avec `<script>alert('XSS')</script>`, puis correction. J'ai aussi passé les tests du formulaire (section 3). | Après la correction de l'expérience A, la recherche pouvait ne renvoyer aucune ligne et le tableau restait vide sans message. | J'ai ajouté une ligne « Aucun équipement trouvé. » quand `$equipements` est vide. |
-|  | 7 |  |  |  |
+| 22H35 - 22H57 | 7 | Défi D : tableau de bord sur `index.php`, nombre d'équipements par état avec une seule requête `GROUP BY etat`, affiché dans des cartes Bootstrap. | `GROUP BY` ne renvoie pas les états qui n'ont aucun équipement : leur carte aurait disparu. | J'ai parcouru la liste fixe des trois états et utilisé `?? 0` pour un état absent du résultat. |
 
 ### Questions posées par le TP
 
@@ -145,10 +145,10 @@ Message d'erreur PHP ou SQL copié exactement, avec le fichier et la ligne indiq
 
 ## 7\. Défi de niveau 3 (si réalisé)
 
-- **Défi choisi** (A, B, C ou D) :  
-- **Démarche suivie** :  
-- **Résultat** (captures dans `journal/seance-02/captures/`) :  
-- **Limites constatées** :
+- **Défi choisi** (A, B, C ou D) : D, tableau de bord sur `index.php` (nombre d'équipements par état).  
+- **Démarche suivie** : une seule requête de regroupement, `SELECT etat, COUNT(*) FROM equipements GROUP BY etat`, récupérée avec `fetchAll(PDO::FETCH_KEY_PAIR)` pour obtenir directement un tableau `état => nombre`. Comme `GROUP BY` ne renvoie pas les états sans équipement, la page parcourt la liste des trois états autorisés par la contrainte `CHECK` de `schema.sql` et affiche `?? 0` pour un état absent. Chaque état est affiché dans une carte Bootstrap avec le nombre et la pastille de couleur.  
+- **Résultat** (captures dans `journal/seance-02/captures/`) : la page d'accueil affiche Disponible 1, Prêté 2, En panne 1, ce qui correspond au contenu de la base vérifié avec la même requête. Capture : `index-tableau-de-bord.png`.  
+- **Limites constatées** : la liste des états et leurs couleurs est écrite à la fois dans `index.php` et dans `liste.php` (`$couleurs_etat`) : si un état est ajouté dans `schema.sql`, il faut modifier trois endroits. Le comptage se fait à chaque affichage de la page, ce qui ne pose pas de problème avec quelques équipements.
 
 ---
 
