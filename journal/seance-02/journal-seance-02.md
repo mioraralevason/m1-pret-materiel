@@ -31,11 +31,11 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 
 | Heure | Partie | Actions réalisées | Difficulté rencontrée | Solution trouvée |
 | :---- | :---- | :---- | :---- | :---- |
-| 15:19 -15:48 | 1 |  |  |  |
+| 15:19 - 15:48 | 1 |  |  |  |
 | 15:49 - 16:29 | 2 |  |  |  |
-|  | 3 |  |  |  |
-|  | 4 |  |  |  |
-|  | 5 |  |  |  |
+| 19:10 -20H10 (23 Dec 2026) + 20H - 21:04(24 Dec 2026)  | 3 |  |  |  |
+| 21H05 - 22H10 + 18H - 18H38 (26 Dec 2026) | 4 |  |  |  |
+| 18H38 -  | 5 |  |  |  |
 |  | 6 |  |  |  |
 |  | 7 |  |  |  |
 
@@ -43,23 +43,29 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 
 **Partie 1 : quelle différence de comportement entre `php init.php` lancé une première fois et une seconde fois ? Quel rôle joue `PDO::ERRMODE_EXCEPTION` ? Pourquoi le fichier `.sqlite` n'est-il pas versionné ?**
 
-> Réponse :
+> Réponse :La première exécution de `php init.php` crée la base de données, les tables et insère les données initiales. La seconde recrée les tables et réinitialise les données, car `DROP TABLE IF EXISTS` supprime les tables existantes avant leur création.
+
+`PDO::ERRMODE_EXCEPTION` permet de déclencher une exception lorsqu'une requête SQL échoue.
+
+Le fichier `.sqlite` n'est pas versionné car il est généré automatiquement par `init.php` et peut être recréé à partir de `schema.sql`.
 
 **Partie 2 : quelle différence entre `<?= ... ?>` et `<?php echo ... ?>` ? Pourquoi `(int)` devant `$eq['id']` ?**
 
-> Réponse :
+> Réponse :`<?= ... ?>` est une syntaxe raccourcie de `<?php echo ... ?>` qui affiche directement une valeur.
+
+`(int)` convertit `$eq['id']` en entier pour garantir que l'identifiant utilisé dans l'URL est numérique.
 
 **Partie 3 : que se passe-t-il à l'actualisation (F5) après un enregistrement ? Le résultat serait-il le même sans redirection ?**
 
-> Réponse :
+> Réponse :Avec la redirection, F5 recharge la page en GET sans enregistrer une deuxième fois le prêt. Sans redirection, le navigateur peut renvoyer le POST et créer un doublon.
 
 **Partie 5 : combien de lignes étaient identiques entre vos pages avant la factorisation ? Quelle différence entre `include` et `require` ? Qu'y a-t-il de fragile dans le partage de variables entre fichiers ?**
 
-> Réponse :
+> Réponse :30 lignes étaient identiques par page, soit 120 lignes répétées au total. `include` affiche un avertissement si le fichier manque, tandis que `require` arrête l'exécution. Le partage de variables est fragile, car les fichiers inclus dépendent de variables définies ailleurs.
 
 **Partie 6 : une requête préparée suffit-elle à elle seule à protéger l'application ? L'échappement HTML et la requête préparée sont-ils interchangeables ?**
 
-> Réponse :
+> Réponse :Non, une requête préparée ne suffit pas à protéger toute l'application. Elle protège contre les injections SQL, tandis que l'échappement HTML protège contre les attaques XSS. Ces deux protections sont complémentaires et non interchangeables.
 
 ---
 
