@@ -5,11 +5,11 @@
 | **Numéro ETU** |ETU002528  |
 | **Nom et prénom** |  RALEVASON Miora|
 | **Date** | 23/12/2026 |
-| **Durée réelle** |  |
-| **Dépôt public** |  |
+| **Durée réelle** | 6 h 51 |
+| **Dépôt public** | https://github.com/mioraralevason/m1-pret-materiel |
 | **Chemin de ce journal** | `journal/seance-02/journal-seance-02.md` |
-| **Dernier commit** |  |
-| **Système et version de PHP** |  |
+| **Dernier commit** | 26/12/2026 à 23:00:53 |
+| **Système et version de PHP** | Ubuntu 24.04.5 LTS, PHP 8.4.28 |
 
 ---
 
@@ -19,11 +19,11 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 
 | Compétence | 1 | 2 | 3 | 4 |
 | :---- | :---- | :---- | :---- | :---- |
-| Écrire du SQL (CREATE, INSERT, SELECT) | ☐ | ☐ | ☐ | ☐ |
-| Connexion et requêtes avec PDO | ☐ | ☐ | ☐ | ☐ |
-| Requêtes préparées | ☐ | ☐ | ☐ | ☐ |
-| Traitement d'un formulaire POST | ☐ | ☐ | ☐ | ☐ |
-| Échappement et failles XSS | ☐ | ☐ | ☐ | ☐ |
+| Écrire du SQL (CREATE, INSERT, SELECT) | ☐ | ☒ | ☐ | ☐ |
+| Connexion et requêtes avec PDO | ☐ | ☐ | ☒ | ☐ |
+| Requêtes préparées | ☐ | ☒ | ☐ | ☐ |
+| Traitement d'un formulaire POST | ☐ | ☐ | ☒ | ☐ |
+| Échappement et failles XSS | ☐ | ☒ | ☐ | ☐ |
 
 ---
 
@@ -31,7 +31,7 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 
 | Heure | Partie | Actions réalisées | Difficulté rencontrée | Solution trouvée |
 | :---- | :---- | :---- | :---- | :---- |
-| 15:19 - 15:48 | 1 | J'ai mis en place le dossier `seance-02` : `schema.sql` (tables `equipements` et `prets`, données de départ), `inc/db.php` (fonction `connecter()` avec `PDO::ERRMODE_EXCEPTION` et `FETCH_ASSOC`, fonction `e()` pour l'échappement), `init.php` pour créer la base, et `.gitignore` pour ne pas versionner le fichier `.sqlite`. J'ai lancé `php init.php` deux fois pour comparer. | À compléter | À compléter |
+| 15:19 - 15:48 | 1 | J'ai mis en place le dossier `seance-02` : `schema.sql` (tables `equipements` et `prets`, données de départ), `inc/db.php` (fonction `connecter()` avec `PDO::ERRMODE_EXCEPTION` et `FETCH_ASSOC`, fonction `e()` pour l'échappement), `init.php` pour créer la base, et `.gitignore` pour ne pas versionner le fichier `.sqlite`. J'ai lancé `php init.php` deux fois pour comparer. | Aucune difficulté importante. | Sans objet. |
 | 15:49 - 16:29 | 2 | J'ai transformé `liste.html` en `liste.php` : récupération des équipements avec `$pdo->query(...)->fetchAll()`, boucle `foreach` pour générer les lignes du tableau, affichage échappé avec `e()`, lien « Voir » vers `detail.php?id=` avec `(int)`. J'ai remplacé les liens `.html` par `.php` dans la navigation. | La pastille de couleur dépend de l'état, et la comparaison avec « Prêté » posait problème à cause de l'accent et de la casse. | J'ai d'abord utilisé `strtolower` et `iconv(... 'ASCII//TRANSLIT//IGNORE' ...)` pour comparer sans accent. |
 | 19:10 -20H10 (23 Dec 2026) + 20H - 21:04(24 Dec 2026)  | 3 | J'ai écrit le traitement du formulaire dans `formulaire.php` : même page pour l'affichage (GET) et l'envoi (POST), validation des champs (requis, e-mail avec `filter_var`, date de retour après la sortie), réaffichage des erreurs et des valeurs saisies, liste des équipements disponibles uniquement, présélection avec `?equipement=n`, insertion du prêt et passage de l'équipement à « Prêté » dans une transaction, puis redirection. | Le test `iconv` de la partie 2 était répété pour chaque état et devenait difficile à lire. | J'ai remplacé les conditions par un tableau `$couleurs_etat` qui associe chaque état à une couleur Bootstrap. |
 | 21H05 - 22H10 + 18H - 18H38 (26 Dec 2026) | 4 | J'ai écrit `detail.php` : identifiant lu avec `filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT)`, code 404 si l'identifiant est invalide ou inexistant, affichage de l'équipement et de l'historique des prêts (plus récent en premier, date de retour effective si elle existe), bouton « Emprunter » seulement si l'équipement est disponible. La redirection de `formulaire.php` mène maintenant à `detail.php?id=` de l'équipement concerné. | Dans `formulaire.php`, quand l'équipement choisi n'était pas disponible, l'erreur était ajoutée mais la transaction s'exécutait quand même : le prêt était enregistré malgré l'erreur. | J'ai placé la transaction dans un nouveau bloc `if (empty($erreurs))`, exécuté après la vérification de l'équipement. |
@@ -100,7 +100,7 @@ Le fichier `.sqlite` n'est pas versionné car il est généré automatiquement p
 - **Ligne de code sans échappement** : dans `detail.php`, `<strong><?= $pret['emprunteur'] ?></strong>`  
 - **Valeur enregistrée** : `<script>alert('XSS')</script>` comme nom de l'emprunteur d'un nouveau prêt  
 - **Comportement observé dans la page** : après la redirection vers `detail.php`, une alerte JavaScript « XSS » s'affiche, et le nom de l'emprunteur n'apparaît pas dans l'historique. Dans le code source (Ctrl+U), la balise `<script>` apparaît telle quelle dans l'historique des prêts.  
-- **Explication** : le nom de l'emprunteur est stocké en base puis réinsérée dans la page sans transformation. Le navigateur lit donc `<script>` comme une vraie balise HTML et exécute le code. Comme la valeur est enregistrée, le script s'exécute à chaque visite de la page, pour tous les visiteurs (XSS stockée). Un attaquant pourrait voler des cookies de session ou modifier la page.  
+- **Explication** : le nom de l'emprunteur est stocké en base puis réinséré dans la page sans transformation. Le navigateur lit donc `<script>` comme une vraie balise HTML et exécute le code. Comme la valeur est enregistrée, le script s'exécute à chaque visite de la page, pour tous les visiteurs (XSS stockée). Un attaquant pourrait voler des cookies de session ou modifier la page.  
 - **Correction appliquée et résultat** : `<strong><?= e($pret['emprunteur']) ?></strong>`, où `e()` appelle `htmlspecialchars($texte, ENT_QUOTES, 'UTF-8')`. Les caractères `<`, `>`, `"` et `'` sont convertis en entités (`&lt;script&gt;`...). Après rechargement de la page, le nom s'affiche comme du texte, `<script>alert('XSS')</script>`, et aucune alerte ne s'exécute.
 
 ---
@@ -111,23 +111,63 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 
 ### Échange n° 1
 
-- **Partie / niveau** :  
-- **Essai seul avant le prompt** (durée, résultat) :  
-- **Prompt envoyé** :  
-- **Réponse retenue** (résumé) :  
-- **Réponse rejetée ou modifiée**, avec la raison :  
-- **Vérification effectuée** (documentation PHP, test dans le navigateur, relecture du code) :  
-- **Apprentissage** (une phrase, avec vos mots) :
+- **Partie / niveau** : partie 4, niveau 2 (page détail et redirection).
+- **Essai seul avant le prompt** : 21 h 05 – 22 h 10 (1 h 05). J'ai écrit `detail.php` seul, puis demandé une vérification du respect du cahier des charges et de la redirection de `formulaire.php`.
+- **Prompt envoyé** : « vérifier toutes les demandes de cette partie », avec le cahier des charges de `detail.php`.
+- **Réponse retenue** : explications sur les exigences déjà respectées, exemple de redirection vers `detail.php?id=...` et explication d'un problème de contrôle des erreurs avant l'exécution de la transaction.
+- **Réponse rejetée ou modifiée**, avec la raison : aucune.
+- **Vérification effectuée** : relecture du code, `php -l`, test dans le navigateur d'un prêt puis de la redirection vers la page de l'équipement.
+- **Apprentissage** : il faut revérifier la liste des erreurs juste avant d'enregistrer : ajouter une erreur ne bloque rien si le code continue.
 
 ### Échange n° 2
 
-- **Partie / niveau** :  
-- **Essai seul avant le prompt** :  
-- **Prompt envoyé** :  
-- **Réponse retenue** :  
-- **Réponse rejetée ou modifiée** :  
-- **Vérification effectuée** :  
-- **Apprentissage** :
+- **Partie / niveau** : partie 5, niveau 2 (factoriser avec include).
+- **Essai seul avant le prompt** : 18 h 38 – 18 h 45 (7 min). J'ai comparé les pages et identifié 30 lignes identiques par page. J'avais également réfléchi à leur regroupement dans des fichiers communs.
+- **Prompt envoyé** : « Comptez les lignes identiques entre les pages », puis des questions sur le fonctionnement de `inc/header.php`, `inc/footer.php`, les variables `$titre` et `$page`, et leur utilisation.
+- **Réponse retenue** : explications sur la factorisation, exemples d'utilisation de `include` et `require`, et exemples pour transmettre le titre et la page active aux fichiers inclus.
+- **Réponse rejetée ou modifiée** : j'ai raccourci les commentaires d'en-tête de `header.php`, que je trouvais trop longs.
+- **Vérification effectuée** : comparaison du HTML produit avant et après, titre et lien actif contrôlés sur chaque page dans le navigateur.
+- **Apprentissage** : un fichier inclus voit les variables de la page qui l'inclut. Il faut donc les définir avant le `require`, sinon il peut afficher une valeur par défaut.
+
+### Échange n° 3
+
+- **Partie / niveau** : partie 6, expérience A (injection SQL).
+- **Essai seul avant le prompt** : 18 h 54 – 19 h 10 (16 min). J'ai consulté l'énoncé et préparé les recherches à effectuer dans le navigateur. J'ai ensuite réalisé moi-même les tests avec `Raspberry`, puis `' OR '1'='1`.
+- **Prompt envoyé** : « je dois vraiment faire les tests un par un », avec l'énoncé de l'expérience A, puis « oui, vas-y » pour obtenir les explications et exemples étape par étape.
+- **Réponse retenue** : explication du principe de l'injection SQL, exemple de requête vulnérable par concaténation, puis exemple de correction avec `prepare`, `execute` et `LIKE ?`.
+- **Réponse rejetée ou modifiée** : aucune. L'affichage temporaire de la requête a été retiré après l'expérience, comme prévu.
+- **Vérification effectuée** : les deux recherches dans le navigateur avant et après la correction.
+- **Apprentissage** : avec une requête préparée, la valeur saisie est envoyée à part : une apostrophe ne peut plus fermer la chaîne et modifier la requête.
+
+### Échange n° 4
+
+- **Partie / niveau** : partie 6, expérience B (faille XSS).
+- **Essai seul avant le prompt** : 19 h 30 – 19 h 45 (15 min). J'ai consulté l'énoncé, réalisé les tests dans le navigateur et remarqué que le TP demandait d'utiliser le nom de l'emprunteur, et non les remarques.
+- **Prompt envoyé** : « passe à l'expérience B : faille XSS », puis l'énoncé de l'expérience B avec « ça c'est OK ? ».
+- **Réponse retenue** : explication du fonctionnement d'une faille XSS et exemple montrant pourquoi il faut retirer temporairement `e()` sur le nom de l'emprunteur, puis le remettre.
+- **Réponse rejetée ou modifiée** : la première explication portait sur les remarques. J'ai demandé une adaptation au nom de l'emprunteur, comme le demande le TP.
+- **Vérification effectuée** : alerte observée dans le navigateur, balise `<script>` visible avec Ctrl+U, puis après correction, nom affiché comme du texte, sans alerte.
+- **Apprentissage** : la valeur dangereuse reste en base : c'est au moment de l'affichage qu'il faut l'échapper pour qu'elle s'affiche comme du texte.
+
+### Échange n° 5
+
+- **Partie / niveau** : partie 7, niveau 3, défi D (tableau de bord).
+- **Essai seul avant le prompt** : 22 h 35 – 22 h 42 (7 min). J'ai choisi seul le défi D parmi les quatre et réfléchi aux informations à afficher sur le tableau de bord.
+- **Prompt envoyé** : l'énoncé du défi D : « Sur index.php, afficher le nombre d'équipements par état à l'aide d'une seule requête de regroupement ».
+- **Réponse retenue** : explication de `GROUP BY`, exemple de requête avec `COUNT(*)` et présentation de `PDO::FETCH_KEY_PAIR` pour récupérer les résultats.
+- **Réponse rejetée ou modifiée** : aucune.
+- **Vérification effectuée** : nombres affichés comparés au contenu de la base, affichage contrôlé dans le navigateur, capture `index-tableau-de-bord.png`.
+- **Apprentissage** : `GROUP BY` ne renvoie que les groupes qui existent. Pour afficher un état à 0, il faut aussi prévoir la liste des états possibles.
+
+### Échange n° 6
+
+- **Partie / niveau** : rédaction du journal (en-tête, sections 1, 2, 3, 4, 6, 7 et 9).
+- **Essai seul avant le prompt** : j'avais rempli les horaires de la section 2 et répondu aux questions du TP.
+- **Prompt envoyé** : demandes d'explications et d'exemples pour remplir certaines sections du journal, notamment les tests du formulaire, le journal des étapes et les différentes rubriques.
+- **Réponse retenue** : explications, propositions de formulations et exemples pour m'aider à rédiger les différentes sections. Pour certaines rubriques, l'IA a proposé plusieurs choix avec une recommandation, que j'ai examinés et validés ou corrigés.
+- **Réponse rejetée ou modifiée** : j'ai écrit seul la section 8, exigée sans IA. J'ai corrigé la description de l'expérience B pour parler du nom de l'emprunteur. Pour la section 6, j'ai choisi « aucune erreur » plutôt que la proposition de l'IA. Les tests de la section 3 ont été effectués avec `curl`.
+- **Vérification effectuée** : relecture du journal et vérification des informations pour qu'elles correspondent au travail réellement effectué.
+- **Apprentissage** : les propositions de l'IA doivent être vérifiées et adaptées à ce que j'ai réellement fait et observé.
 
 *(Dupliquez le bloc autant de fois que nécessaire.)*
 
@@ -139,7 +179,7 @@ Message d'erreur PHP ou SQL copié exactement, avec le fichier et la ligne indiq
 
 | Message d'erreur exact | Cause trouvée | Correction | Comment l'éviter |
 | :---- | :---- | :---- | :---- |
-|  |  |  |  |
+| Aucune erreur PHP ou SQL rencontrée. | Sans objet. | Sans objet. | Sans objet. |
 
 ---
 
@@ -154,46 +194,60 @@ Message d'erreur PHP ou SQL copié exactement, avec le fichier et la ligne indiq
 
 ## 8\. Auto-évaluation finale (sans IA, de mémoire)
 
-**1\. Différence entre GET et POST, avec un usage de chacun dans l'application**
+**1. Différence entre GET et POST, avec un usage de chacun dans l'application**
 
-**2\. Pourquoi une requête préparée plutôt qu'une concaténation ?**
+GET récupère des informations (ex. : `detail.php?id=1`), tandis que POST envoie des données (ex. : formulaire de prêt).
 
-**3\. Rôle de `htmlspecialchars`, et faille évitée**
+**2. Pourquoi une requête préparée plutôt qu'une concaténation ?**
 
-**4\. Pourquoi rediriger après un POST réussi ?**
+Pour séparer les données du code SQL et éviter les injections SQL.
 
-**5\. Différence entre `include` et `require`**
+**3. Rôle de `htmlspecialchars`, et faille évitée**
 
-**6\. Deux défauts de l'organisation actuelle du code (une page, un fichier)**
+Elle échappe les caractères HTML spéciaux et protège contre les attaques XSS.
+
+**4. Pourquoi rediriger après un POST réussi ?**
+
+Pour éviter qu'une actualisation de la page enregistre plusieurs fois le même prêt.
+
+**5. Différence entre `include` et `require`**
+
+`include` génère un avertissement si le fichier manque, tandis que `require` arrête l'exécution.
+
+**6. Deux défauts de l'organisation actuelle du code (une page, un fichier)**
+
+Chaque fichier contient le SQL, les traitements PHP et le HTML. Il est donc plus long et plus difficile à modifier.
+
+Certaines requêtes et données doivent être répétées dans plusieurs fichiers, comme la liste des équipements ou la gestion des couleurs des états.
 
 ---
 
 ## 9\. Bilan
 
-- **Une notion maintenant claire** :  
-- **Une notion encore floue** :  
-- **Une ligne de code que je ne saurais pas expliquer** (fichier, ligne) :  
-- **Part du travail assistée par l'IA** (estimation en %) :  
-- **Trois répétitions ou défauts repérés dans mon code actuel** (pour la séance 3\) : 1\. 2\. 3\.  
-- **Question à poser en début de séance 3** :
+- **Une notion maintenant claire** : la redirection après un POST réussi. Elle renvoie le navigateur vers une page en GET, donc une actualisation (F5) ne renvoie pas le formulaire et n'enregistre pas le prêt une deuxième fois.  
+- **Une notion encore floue** : les transactions, c'est-à-dire le rôle exact de `beginTransaction`, `commit` et `rollBack`, et les cas où une transaction est vraiment nécessaire.  
+- **Une ligne de code que je ne saurais pas expliquer** (fichier, ligne) : `index.php`, ligne 8 : `fetchAll(PDO::FETCH_KEY_PAIR)`.  
+- **Part du travail assistée par l'IA** (estimation en %) : 50 %  
+- **Trois répétitions ou défauts repérés dans mon code actuel** (pour la séance 3\) : 1\. La liste des états et de leurs couleurs est écrite à la fois dans `index.php` et dans `liste.php`. 2\. Chaque page mélange les requêtes SQL, le traitement et le HTML dans un seul fichier. 3\. La liste des équipements est récupérée avec une requête presque identique dans `formulaire.php` et dans `liste.php`.  
+- **Question à poser en début de séance 3** : dans quels cas une transaction est-elle indispensable, et que se passe-t-il sans elle ?
 
 ### Niveau perçu après la séance
 
 | Compétence | 1 | 2 | 3 | 4 |
 | :---- | :---- | :---- | :---- | :---- |
-| Écrire du SQL (CREATE, INSERT, SELECT) | ☐ | ☐ | ☐ | ☐ |
-| Connexion et requêtes avec PDO | ☐ | ☐ | ☐ | ☐ |
-| Requêtes préparées | ☐ | ☐ | ☐ | ☐ |
-| Traitement d'un formulaire POST | ☐ | ☐ | ☐ | ☐ |
-| Échappement et failles XSS | ☐ | ☐ | ☐ | ☐ |
+| Écrire du SQL (CREATE, INSERT, SELECT) | ☐ | ☐ | ☒ | ☐ |
+| Connexion et requêtes avec PDO | ☐ | ☐ | ☒ | ☐ |
+| Requêtes préparées | ☐ | ☐ | ☒ | ☐ |
+| Traitement d'un formulaire POST | ☐ | ☐ | ☒ | ☐ |
+| Échappement et failles XSS | ☐ | ☐ | ☒ | ☐ |
 
 ---
 
 ## 10\. Liste de contrôle avant rendu
 
-- [ ] `php init.php` recrée la base sans erreur  
-- [ ] Numéro ETU renseigné en tête de journal  
-- [ ] Journal placé dans `journal/seance-02/` du dépôt public  
-- [ ] Captures dans `journal/seance-02/captures/`  
-- [ ] Sources placées dans `seance-02/`, fichier `.sqlite` non versionné, commits poussés  
+- [x] `php init.php` recrée la base sans erreur  
+- [x] Numéro ETU renseigné en tête de journal  
+- [x] Journal placé dans `journal/seance-02/` du dépôt public  
+- [x] Captures dans `journal/seance-02/captures/`  
+- [x] Sources placées dans `seance-02/`, fichier `.sqlite` non versionné, commits poussés  
 - [ ] Tag `seance-02` créé et poussé
